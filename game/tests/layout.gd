@@ -47,7 +47,7 @@ func verify_layout() -> void:
 		var ratio = scene.world.size / scene.world.texture.get_size()
 		check(is_equal_approx(ratio.x, ratio.y), "scene has uniform scaling")
 	# Actual node geometry after assigning three wrapped lines, not layout constants.
-	scene.status.text = "Crossing repaired. Turn passed to Brindle.\nSee the shared change in the village.\nThe guestbook can wait."
+	scene.status.text = "Bridge repaired. Turn passed to Brindle.\nSee the shared change in the village.\nThe guestbook can wait."
 	await process_frame
 	check(scene.status.get_line_count() == 3, "status sample wraps to three lines")
 	check(scene.status.get_visible_line_count() == 3, "all three status lines visible")
@@ -154,7 +154,51 @@ func verify_layout() -> void:
 		for state in {"normal":"font_color", "hover":"font_hover_color", "pressed":"font_pressed_color", "focus":"font_focus_color"}:
 			var font_key = {"normal":"font_color", "hover":"font_hover_color", "pressed":"font_pressed_color", "focus":"font_focus_color"}[state]
 			check(contrast(button.get_theme_color(font_key), button.get_theme_stylebox(state).bg_color) >= 4.5, "button contrast >=4.5:1: " + state)
+	# Inspect real popup geometry, including the decoration above the content.
+	# Opening/hiding these dialogs never confirms a choice or writes a save.
+	scene.guestbook()
+	await process_frame
+	verify_title_bar(scene.dialog, viewport, scene.DIALOG_TITLE_HEIGHT)
+	scene.dialog.hide()
+	scene.look()
+	await process_frame
+	verify_title_bar(scene.dialog, viewport, scene.DIALOG_TITLE_HEIGHT)
+	scene.dialog.hide()
+	scene.inspect("crossing")
+	await process_frame
+	verify_title_bar(scene.choice, viewport, scene.DIALOG_TITLE_HEIGHT)
+	scene.choice.hide()
+	scene.reset_prompt()
+	await process_frame
+	for child in scene.get_children():
+		if child is ConfirmationDialog and child != scene.choice:
+			verify_title_bar(child, viewport, scene.DIALOG_TITLE_HEIGHT)
+			child.hide()
+			child.queue_free()
 	print("Layout checks: %d assertions, %d failures; 360x800, four art states, three status lines, avatar bounds and taps." % [checks, failures])
 	scene.queue_free()
 	await process_frame
 	quit(0 if failures == 0 else 1)
+
+func verify_title_bar(window: Window, viewport: Rect2, height: int) -> void:
+	check(window.get_theme_constant("title_height", "Window") == height, "title height is explicit")
+	for key in ["embedded_border", "embedded_unfocused_border"]:
+		var paper = window.get_theme_stylebox(key, "Window")
+		check(paper is StyleBoxFlat and paper.expand_margin_top == height, "paper covers focused/unfocused title: " + key)
+		check(paper.bg_color == Color("e7d3a0") and paper.bg_color.a == 1.0, "opaque warm title background")
+		check(contrast(window.get_theme_color("title_color", "Window"), paper.bg_color) >= 4.5, "title text contrast")
+		for icon_key in ["close", "close_pressed"]:
+			var icon = window.get_theme_icon(icon_key, "Window")
+			var image = icon.get_image()
+			var visible_pixels = 0
+			for y in image.get_height():
+				for x in image.get_width():
+					var ink = image.get_pixel(x,y)
+					if ink.a > 0:
+						visible_pixels += 1
+						check(ink.a == 1 and contrast(ink, paper.bg_color) >= 4.5, "close icon has readable contrast")
+			check(visible_pixels > 0, "close icon is visible")
+			var close_rect = Rect2(Vector2(window.size.x - window.get_theme_constant("close_h_offset", "Window"), -window.get_theme_constant("close_v_offset", "Window")), icon.get_size())
+			check(Rect2(0, -height, window.size.x, height).encloses(close_rect), "close icon sits on title paper")
+	var frame = Rect2(Vector2(window.position) - Vector2(0,height), Vector2(window.size) + Vector2(0,height))
+	check(viewport.encloses(frame), "dialog and title bar stay inside 360x800")

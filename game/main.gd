@@ -3,6 +3,7 @@ const Adapter = preload("res://core/local_adapter.gd")
 const Model = preload("res://core/reducer.gd")
 const Walking = preload("res://core/walking.gd")
 const TestPaths = preload("res://core/test_paths.gd")
+const DIALOG_TITLE_HEIGHT = 32
 const ENGINE_PIN = "4.8.stable.official.6b1d9928d"
 const NAMES = {"p1": "Mica", "p2": "Brindle"}
 # Uniform 3/2 scale of the 180x320 logical art (3/4 of the PNG).
@@ -48,6 +49,16 @@ func paper_style(fill: String, border := "725043") -> StyleBoxFlat:
 	style.content_margin_bottom = 6
 	return style
 
+func close_icon() -> ImageTexture:
+	# Original continuous dark X, with transparent padding inside its hit area.
+	var image = Image.create(14, 14, false, Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	for i in range(3, 11):
+		for thickness in range(2):
+			image.set_pixel(i, i + thickness, Color("362e2b"))
+			image.set_pixel(i, 13 - i + thickness, Color("362e2b"))
+	return ImageTexture.create_from_image(image)
+
 func apply_palette() -> void:
 	theme = Theme.new()
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -58,7 +69,18 @@ func apply_palette() -> void:
 	theme.set_color("font_color", "Label", Color("493d3b"))
 	theme.set_stylebox("panel", "AcceptDialog", paper_style("f3dfb4"))
 	theme.set_stylebox("panel", "PopupPanel", paper_style("f3dfb4"))
-	theme.set_stylebox("embedded_border", "Window", paper_style("e7d3a0"))
+	theme.set_constant("title_height", "Window", DIALOG_TITLE_HEIGHT)
+	theme.set_constant("close_h_offset", "Window", 20)
+	theme.set_constant("close_v_offset", "Window", 24)
+	theme.set_font_size("title_font_size", "Window", 16)
+	for border in ["embedded_border", "embedded_unfocused_border"]:
+		var paper = paper_style("e7d3a0")
+		# Window draws this style around content; expand upward to cover the title.
+		paper.expand_margin_top = DIALOG_TITLE_HEIGHT
+		theme.set_stylebox(border, "Window", paper)
+	var close = close_icon()
+	theme.set_icon("close", "Window", close)
+	theme.set_icon("close_pressed", "Window", close)
 	theme.set_color("title_color", "Window", Color("493d3b"))
 	theme.set_color("title_outline_modulate", "Window", Color.TRANSPARENT)
 
@@ -217,7 +239,7 @@ func confirm_choice() -> void:
 		return
 	var result = adapter.submit(selected, pending)
 	if result.status == "applied":
-		status.text = "%s %s. Turn passed to %s.\nSee the change here; the guestbook can wait." % ["Garden" if result.project == "garden" else "Crossing", "restored" if result.project == "garden" else "repaired", NAMES[result.next_player_id]]
+		status.text = "%s %s. Turn passed to %s.\nSee the change here; the guestbook can wait." % ["Garden" if result.project == "garden" else "Bridge", "restored" if result.project == "garden" else "repaired", NAMES[result.next_player_id]]
 		note_ready = false
 		get_tree().create_timer(1.2).timeout.connect(func(): note_ready = true)
 	elif result.reason == "off_turn":
