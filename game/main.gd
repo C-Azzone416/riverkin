@@ -54,7 +54,7 @@ func apply_palette() -> void:
 		var fill = {"normal": "b8ae99", "hover": "cdc1a8", "pressed": "a59b87", "disabled": "d3c9b6", "focus": "cdc1a8"}[state]
 		theme.set_stylebox(state, "Button", paper_style(fill))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
-		theme.set_color(state, "Button", Color("493d3b"))
+		theme.set_color(state, "Button", Color("362e2b") if state in ["font_pressed_color", "font_focus_color"] else Color("493d3b"))
 	theme.set_color("font_color", "Label", Color("493d3b"))
 	theme.set_stylebox("panel", "AcceptDialog", paper_style("f3dfb4"))
 	theme.set_stylebox("panel", "PopupPanel", paper_style("f3dfb4"))

@@ -11,6 +11,13 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		printerr("FAIL layout: " + message)
 
+func contrast(foreground: Color, background: Color) -> float:
+	var ink = foreground.srgb_to_linear()
+	var paper = background.srgb_to_linear()
+	var a = ink.r * 0.2126 + ink.g * 0.7152 + ink.b * 0.0722
+	var b = paper.r * 0.2126 + paper.g * 0.7152 + paper.b * 0.0722
+	return (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
+
 func _initialize() -> void:
 	var args = OS.get_cmdline_user_args()
 	var runner = TestPaths.runner_args(args)
@@ -86,6 +93,15 @@ func verify_layout() -> void:
 				previous = waypoint
 			for x in range(111, 154):
 				check(Walking.allowed(Vector2(x,171), true), "continuous walking surface bank to bank")
+	for endpoints in [[Vector2(135,249), Vector2(162,142)], [Vector2(162,142), Vector2(135,249)]]:
+		var bank_route = Walking.route(endpoints[0], endpoints[1], true)
+		check(not bank_route.is_empty(), "curving-bank route found in both directions")
+		var previous = endpoints[0]
+		for waypoint in bank_route:
+			check(Walking.segment(previous, waypoint, true), "curving-bank route has no wet segment")
+			previous = waypoint
+		check(previous == endpoints[1], "curving-bank route reaches requested destination")
+		check(Walking.route(endpoints[0], endpoints[1], false).is_empty(), "curving-bank route needs repaired bridge")
 	# Exercise real movement handlers, recovery, header and selection with valid
 	# in-memory snapshots. View operations must not mutate state or write saves.
 	var fresh = Model.fresh()
@@ -134,6 +150,10 @@ func verify_layout() -> void:
 	check(scene.marker.text == "Garden restored · Bridge available", "plain restored header")
 	check(scene.dialog.get_theme_stylebox("panel", "AcceptDialog").bg_color == Color("f3dfb4"), "guestbook uses warm paper")
 	check(scene.dialog.get_ok_button().get_theme_stylebox("normal").bg_color == Color("b8ae99"), "dialog button uses warm grey")
+	for button in [scene.buttons[0], scene.dialog.get_ok_button(), scene.choice.get_ok_button()]:
+		for state in {"normal":"font_color", "hover":"font_hover_color", "pressed":"font_pressed_color", "focus":"font_focus_color"}:
+			var font_key = {"normal":"font_color", "hover":"font_hover_color", "pressed":"font_pressed_color", "focus":"font_focus_color"}[state]
+			check(contrast(button.get_theme_color(font_key), button.get_theme_stylebox(state).bg_color) >= 4.5, "button contrast >=4.5:1: " + state)
 	print("Layout checks: %d assertions, %d failures; 360x800, four art states, three status lines, avatar bounds and taps." % [checks, failures])
 	scene.queue_free()
 	await process_frame

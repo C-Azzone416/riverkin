@@ -31,7 +31,9 @@ static func route(from: Vector2, to: Vector2, bridge: bool) -> Array[Vector2]:
 	if segment(from, to, bridge):
 		return [to]
 	if bridge:
-		var anchors = [WEST, EAST] if from.x < 135 else [EAST, WEST]
-		if segment(from, anchors[0], bridge) and segment(anchors[0], anchors[1], bridge) and segment(anchors[1], to, bridge):
-			return [anchors[0], anchors[1], to]
+		# A curving bank cannot be classified by a single x threshold.
+		# Accept an anchor order only when every approach/span/exit is dry.
+		for anchors in [[WEST, EAST], [EAST, WEST]]:
+			if segment(from, anchors[0], bridge) and segment(anchors[0], anchors[1], bridge) and segment(anchors[1], to, bridge):
+				return [anchors[0], anchors[1], to]
 	return []
