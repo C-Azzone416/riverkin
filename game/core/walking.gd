@@ -3,7 +3,7 @@ extends RefCounted
 # Positions locate the head. Collision tests the feet, including their width.
 const MIN = Vector2(12, 130)
 const MAX = Vector2(166, 295)
-const RIVER = PackedVector2Array([Vector2(149,62),Vector2(142,91),Vector2(145,119),Vector2(128,149),Vector2(119,174),Vector2(121,204),Vector2(138,232),Vector2(146,264),Vector2(138,294),Vector2(127,320),Vector2(180,320),Vector2(180,273),Vector2(165,235),Vector2(144,203),Vector2(142,177),Vector2(150,147),Vector2(174,119),Vector2(169,90),Vector2(174,62)])
+static var RIVER = PackedVector2Array([Vector2(149,62),Vector2(142,91),Vector2(145,119),Vector2(128,149),Vector2(119,174),Vector2(121,204),Vector2(138,232),Vector2(146,264),Vector2(138,294),Vector2(127,320),Vector2(180,320),Vector2(180,273),Vector2(165,235),Vector2(144,203),Vector2(142,177),Vector2(150,147),Vector2(174,119),Vector2(169,90),Vector2(174,62)])
 const DECK = Rect2(106, 184, 48, 11)
 const WEST = Vector2(111, 171)
 const EAST = Vector2(153, 171)
