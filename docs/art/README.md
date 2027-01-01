@@ -21,11 +21,11 @@ There is no embedded text or control overlay obscuring the state changes.
 
 | Before · both projects available | Garden restored · crossing remains available |
 | --- | --- |
-| ![Quiet lawn, inn, two avatars, and uninterrupted river](before.png) | ![Three broad planted beds and a leafy arbor replace the lawn](garden-restored.png) |
+| ![Quiet lawn, inn, two avatars, and uninterrupted river](before.png) | ![Staggered soil beds, leafy greens, tall flowers, and low squash vines replace the lawn](garden-restored.png) |
 
 | Crossing repaired · garden remains available | Both done · later possibility |
 | --- | --- |
-| ![A complete amber timber bridge spans the river](crossing-repaired.png) | ![The planted garden and timber bridge together](both-done.png) |
+| ![An amber timber bridge reaches a far-bank path that turns upward within the scene](crossing-repaired.png) | ![The ground garden and complete river crossing together](both-done.png) |
 
 The side-by-side is **368 × 320 logical pixels at 2×**, or **736 × 640 PNG pixels**:
 before on the left, both done on the right, with an 8-logical-pixel neutral gutter.
@@ -61,9 +61,16 @@ There is no random texture, antialiasing, transparency, or gradient interpolatio
   keep display dimensions at integer multiples whenever possible. Keep contact
   shadows and contours 1–3 logical pixels thick.
 - Notice the change before reading: the garden changes from an open light oval
-  into three wide dark/green/amber beds beneath a tall arbor. The crossing changes
-  uninterrupted teal water into a wide amber bridge with rails and cloth flags.
-  Each choice changes a large silhouette as well as color.
+  into three staggered earth plots with broad green/amber planting and a small
+  leafy shade trellis. Exposed soil, skewed footprints, and wide pale walking gaps
+  establish ground beds. Low leafy greens, taller flowers, and a sprawling squash
+  vine have different silhouettes; avoid repeated horizontal tiers or tall timber
+  fronts that can read as shelving.
+- The crossing changes uninterrupted teal water into a wide amber bridge with
+  rails and cloth flags. The complete far-bank landing has a path turning upward
+  to a rounded lookout inside the scene. The outermost bridge post ends at logical
+  x=152, leaving 27 logical pixels of visible bank before the right frame edge.
+  Both choices change a large silhouette as well as color.
 - Keep foliage and crops in broad connected groups. No speckle, seed fields,
   honeycombs, clustered holes, or noisy tile textures. Detail comes from planes,
   roof courses, timber, window frames, shadows, and the open porch guestbook.
@@ -99,11 +106,15 @@ All five final PNGs were opened and visually inspected in the image viewer at
 their native exported dimensions, including the side-by-side. Regeneration and
 PNG structure / palette / integer-scale / state-isolation checks were run. The
 garden and bridge changes are immediately visible in that viewer. This has **not
-been viewed on a real phone** or tested with players. Independent art review and
+been viewed on a real phone** or tested with players. An independent review of the
+first version identified a shelving-like garden and a bridge too close to the
+frame. These images revise both: ground plots replace the tiers, and the bridge
+ends on a visible far bank with an inward-turning path. Independent re-review and
 real-device acceptance remain pending.
 
-The scene is still deliberately simple: the garden planting reads as stylized
-flower masses rather than identifiable crops, the guestbook is a small silhouette,
-and the scenic mountain horizon needs a camera decision before gameplay work.
+The scene is still deliberately simple: the garden species are stylized (leafy
+greens, flowers, and squash) rather than botanically detailed, the guestbook is a
+small silhouette, and the scenic mountain horizon needs a camera decision before
+gameplay work.
 Future UI may cover important shapes, so repeat the phone-size check when controls
 exist. These samples are direction studies, not a finished tile set.

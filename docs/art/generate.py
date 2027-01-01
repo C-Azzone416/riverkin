@@ -117,14 +117,15 @@ def backdrop(c):
     # River banks are terrain that intentionally continues beyond the viewport.
     river = [(149, 62), (142, 91), (145, 119), (128, 149), (119, 174),
              (121, 204), (138, 232), (146, 264), (138, 294), (127, 320),
-             (180, 320), (180, 273), (175, 235), (159, 203), (157, 177),
-             (166, 147), (174, 119), (169, 90), (174, 62)]
-    c.polygon([(x - 4 if x < 150 else x + 3, y) for x, y in river], 'bank')
+             (180, 320), (180, 273), (165, 235), (144, 203), (142, 177),
+             (150, 147), (174, 119), (169, 90), (174, 62)]
+    c.polygon([(x - 4 if i < 10 else x + 4, y)
+               for i, (x, y) in enumerate(river)], 'bank')
     c.polygon(river, 'water_dark')
     c.polygon([(154, 62), (148, 92), (151, 121), (135, 150), (127, 178),
                (129, 203), (146, 234), (154, 264), (146, 294), (135, 320),
-               (180, 320), (180, 277), (170, 239), (153, 205), (151, 177),
-               (161, 145), (169, 118), (164, 88), (168, 62)], 'water')
+               (180, 320), (180, 277), (160, 239), (139, 205), (137, 177),
+               (145, 145), (169, 118), (164, 88), (168, 62)], 'water')
     for x, y, width in [(151, 99, 12), (140, 143, 15), (130, 170, 10),
                          (145, 219, 11), (154, 253, 15), (150, 286, 12),
                          (140, 305, 15)]:
@@ -138,6 +139,12 @@ def backdrop(c):
                (103, 320), (88, 320), (62, 296)], 'path')
     c.oval(18, 272, 50, 20, 'grass_light')
     c.oval(82, 259, 43, 16, 'grass_light')
+    # A complete far bank: the landing path bends upward to an inland lookout.
+    c.polygon([(144, 183), (158, 183), (158, 164), (153, 156),
+               (160, 151), (166, 161), (166, 188), (159, 194),
+               (144, 194)], 'path')
+    c.oval(152, 149, 14, 11, 'path')
+    shrub(c, 164, 137, 12)
 
 
 def inn(c):
@@ -207,34 +214,50 @@ def garden(c, restored):
     c.oval(13, 205, 94, 59, 'bank')
     c.oval(17, 208, 86, 51, 'grass_light')
     if restored:
-        # Three continuous raised beds: strong color masses, no seed field texture.
-        for y in (225, 240, 255):
-            c.rect(26, y - 2, 66, 9, 'wood_dark')
-            c.rect(26, y - 3, 66, 3, 'wood_light')
-            c.rect(29, y - 6, 60, 7, 'soil')
-            c.polygon([(29, y - 5), (33, y - 12), (42, y - 13),
-                       (48, y - 9), (54, y - 13), (64, y - 12),
-                       (69, y - 8), (77, y - 12), (86, y - 11),
-                       (89, y - 5), (89, y), (29, y)], 'leaf_dark')
-            c.polygon([(30, y - 6), (34, y - 11), (42, y - 11),
-                       (47, y - 7), (55, y - 11), (62, y - 10),
-                       (68, y - 6), (77, y - 10), (85, y - 9),
-                       (88, y - 5), (88, y - 3), (30, y - 3)], 'leaf')
-            # Connected warm blossoms form long bands rather than dotted flowers.
-            c.rect(33, y - 11, 11, 4, 'flower')
-            c.rect(53, y - 11, 12, 4, 'flower')
-            c.rect(75, y - 10, 11, 4, 'flower')
-            c.rect(36, y - 12, 5, 2, 'cream')
-            c.rect(56, y - 12, 5, 2, 'cream')
-            c.rect(78, y - 11, 5, 2, 'cream')
-        # A broad arbor crown changes the garden's upper silhouette as well.
-        c.rect(20, 207, 4, 22, 'wood')
-        c.rect(94, 207, 4, 22, 'wood')
-        c.rect(18, 204, 82, 5, 'wood_dark')
-        c.rect(17, 200, 84, 6, 'leaf_dark')
-        c.rect(21, 197, 76, 7, 'leaf')
-        c.rect(27, 197, 23, 3, 'leaf_light')
-        c.rect(61, 197, 27, 3, 'leaf_light')
+        # Staggered earth footprints, with exposed soil and wide walking gaps.
+        # No vertical timber faces or repeated shelf-like horizontal bands.
+        c.polygon([(49, 207), (59, 208), (65, 236), (96, 237),
+                   (97, 244), (63, 245), (53, 257), (45, 253),
+                   (56, 239)], 'path')
+        for footprint in (
+            [(27, 218), (49, 215), (54, 233), (29, 237)],
+            [(66, 214), (89, 218), (94, 234), (70, 232)],
+            [(40, 248), (77, 244), (88, 256), (49, 262)],
+        ):
+            c.polygon(footprint, 'soil')
+        # Broad leafy rosettes; substantial leaf planes rather than stippling.
+        for x, y in ((29, 222), (39, 229)):
+            c.oval(x, y - 3, 13, 9, 'leaf_dark')
+            c.polygon([(x, y), (x + 1, y - 7), (x + 6, y - 3),
+                       (x + 10, y - 8), (x + 13, y - 1),
+                       (x + 7, y + 4)], 'leaf')
+            c.line(x + 6, y - 2, x + 7, y + 3, 'leaf_light', 2)
+        # Taller flowering stems in the east bed, distinct from the low greens.
+        for x, y in ((72, 223), (83, 228)):
+            c.rect(x, y - 8, 2, 12, 'leaf_dark')
+            c.polygon([(x + 1, y + 1), (x - 5, y - 5), (x - 6, y),
+                       (x, y + 4), (x + 7, y), (x + 7, y - 4)], 'leaf')
+            c.polygon([(x - 4, y - 8), (x - 3, y - 13),
+                       (x, y - 11), (x + 3, y - 14),
+                       (x + 6, y - 9), (x + 3, y - 5),
+                       (x - 1, y - 5)], 'flower')
+        # Low squash vine with two large fruits, a third ground-level silhouette.
+        c.polygon([(47, 251), (53, 246), (60, 249), (67, 245),
+                   (77, 249), (80, 254), (70, 257), (60, 255),
+                   (54, 259)], 'leaf_dark')
+        c.polygon([(48, 250), (54, 246), (60, 250), (67, 246),
+                   (74, 249), (68, 253), (57, 253)], 'leaf')
+        c.oval(54, 250, 10, 7, 'flower')
+        c.oval(73, 249, 9, 7, 'roof_light')
+        c.rect(58, 248, 2, 3, 'leaf_dark')
+        c.rect(76, 247, 2, 3, 'leaf_dark')
+        # Small shade trellis over the leafy bed, with visible ground-level posts.
+        c.rect(38, 205, 3, 14, 'wood')
+        c.rect(61, 205, 3, 14, 'wood')
+        c.rect(35, 202, 32, 4, 'wood_dark')
+        c.oval(32, 196, 37, 9, 'leaf_dark')
+        c.oval(35, 194, 30, 8, 'leaf')
+        c.oval(39, 194, 17, 4, 'leaf_light')
     else:
         # A crescent of shorter mown grass keeps this deliberately quiet.
         c.oval(29, 220, 57, 26, 'grass')
@@ -248,28 +271,30 @@ def garden(c, restored):
 
 def crossing(c, repaired):
     # Before: two complete grassy lookout landings, never broken bridge stubs.
-    for x, y in ((111, 191), (165, 191)):
+    for x, y in ((111, 191), (148, 191)):
         c.oval(x - 6, y - 8, 15, 18, 'bank')
         c.oval(x - 4, y - 8, 11, 14, 'grass_light')
+    c.polygon([(146, 185), (157, 184), (161, 188), (157, 194),
+               (146, 194)], 'path')
     if not repaired:
         return
     # One broad amber span changes an uninterrupted teal river into a connection.
-    c.polygon([(109, 190), (165, 190), (170, 201), (114, 201)], 'water_dark')
-    c.rect(109, 182, 61, 18, 'wood_dark')
-    c.rect(108, 179, 62, 17, 'wood_light')
-    for x in range(113, 169, 8):
+    c.polygon([(109, 190), (149, 190), (153, 201), (114, 201)], 'water_dark')
+    c.rect(109, 182, 42, 18, 'wood_dark')
+    c.rect(108, 179, 43, 17, 'wood_light')
+    for x in range(113, 151, 8):
         c.rect(x, 181, 1, 14, 'wood')
-    c.rect(107, 176, 64, 3, 'wood_dark')
-    c.rect(107, 175, 64, 2, 'wood_light')
-    c.rect(107, 193, 64, 3, 'wood_dark')
-    for x in (108, 128, 148, 168):
+    c.rect(107, 176, 45, 3, 'wood_dark')
+    c.rect(107, 175, 45, 2, 'wood_light')
+    c.rect(107, 193, 45, 3, 'wood_dark')
+    for x in (108, 129, 149):
         c.rect(x, 170, 3, 11, 'wood_dark')
         c.rect(x, 188, 3, 12, 'wood_dark')
         c.rect(x - 1, 168, 5, 3, 'wood_light')
         c.rect(x - 1, 186, 5, 3, 'wood_light')
     # Two broad cloth pennants are celebratory, not noisy bunting strings.
     c.polygon([(111, 172), (120, 172), (120, 179), (115, 176), (111, 179)], 'berry')
-    c.polygon([(159, 172), (168, 172), (168, 179), (164, 176), (159, 179)], 'berry')
+    c.polygon([(140, 172), (149, 172), (149, 179), (145, 176), (140, 179)], 'berry')
 
 
 def avatar(c, x, y, rose=False):
