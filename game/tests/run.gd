@@ -2,6 +2,7 @@ extends SceneTree
 const Model = preload("res://core/reducer.gd")
 const Adapter = preload("res://core/local_adapter.gd")
 const Strict = preload("res://core/strict_json.gd")
+const TestPaths = preload("res://core/test_paths.gd")
 var failures := 0
 var checks := 0
 var save_path := ""
@@ -24,13 +25,20 @@ func action(project := "garden", player := "p1", revision := 0, id := "a-garden"
 	return {"action_version": 1, "id": id, "player_id": player, "revision": revision, "project": project}
 
 func _initialize() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--save="):
-			save_path = arg.trim_prefix("--save=")
-	if save_path == "":
-		printerr("Tests require --save=<isolated test path>")
+	var options = TestPaths.runner_args(OS.get_cmdline_user_args())
+	if not options.ok:
+		printerr("Refused unsafe test arguments; player save untouched.")
 		quit(2)
 		return
+	save_path = options.save
+	for unsafe in [TestPaths.PRIMARY, TestPaths.PRIMARY + ".tmp", ProjectSettings.globalize_path(TestPaths.PRIMARY), ProjectSettings.globalize_path("user://").path_join("./village.save.json"), save_path.get_base_dir().path_join("../village.save.json")]:
+		check(not TestPaths.isolated(unsafe), "unsafe test path rejected: " + unsafe)
+		check(not TestPaths.scene_args(PackedStringArray(["--test-save=" + unsafe, "--demo=before"])).ok, "unsafe scene arguments rejected")
+		check(not TestPaths.runner_args(PackedStringArray(["--save=" + unsafe])).ok, "unsafe fixture arguments rejected")
+		check(not TestPaths.runner_args(PackedStringArray(["--save=" + unsafe, "--phase=seed"]), true).ok, "unsafe interruption arguments rejected")
+	check(TestPaths.isolated(save_path), "runner has verified isolated path")
+	check(not TestPaths.scene_args(PackedStringArray(["--demo=before"])).ok, "demo needs verified path")
+	check(not TestPaths.scene_args(PackedStringArray(["--test-save=" + save_path, "--test-save=" + TestPaths.PRIMARY])).ok, "duplicate test flags rejected")
 	var fixtures = JSON.parse_string(FileAccess.get_file_as_string("res://../fixtures/contract-v1.json"))
 	check(fixtures is Dictionary, "fixtures loaded directly")
 	if not fixtures is Dictionary:

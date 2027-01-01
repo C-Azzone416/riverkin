@@ -55,6 +55,16 @@ writable scratch directory:
 python3 tools/run_godot_checks.py --scratch "$CLUBHOUSE_SCRATCH_DIR"
 ```
 
+Both Python runners allocate a fresh marked directory beneath scratch and pass
+its root and nonce only to their child processes. Test entry points reject a bare
+`--test-save` or `--save` path unless it is an allowed direct child of that verified
+root, outside player data, with no symlink components. Production primary/temp
+paths, normalized aliases, duplicate flags, and unverified demo paths are refused
+before opening an adapter. Use these runners instead of invoking test flags by
+hand. Hosted Linux regressions seed synthetic valid, corrupt, and unknown-version
+player saves in isolated XDG user data and check their primary/temp bytes after
+rejected flags at all three entry points. They never seed the Mac's player data.
+
 The runner uses 25-second subprocess timeouts and waits for an existing host run
 lock without removing it. It runs a first-launch smoke check, all JSON fixtures,
 strict parser cases, reload/retry/error cases, and real abrupt process termination

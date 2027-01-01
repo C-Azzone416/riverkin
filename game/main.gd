@@ -1,6 +1,7 @@
 extends Control
 const Adapter = preload("res://core/local_adapter.gd")
 const Model = preload("res://core/reducer.gd")
+const TestPaths = preload("res://core/test_paths.gd")
 const ENGINE_PIN = "4.8.stable.official.6b1d9928d"
 const NAMES = {"p1": "Mica", "p2": "Brindle"}
 const ART_RECT = Rect2(36, 86, 288, 512)
@@ -63,16 +64,17 @@ func _ready() -> void:
 		OS.alert("Riverkin requires Godot " + ENGINE_PIN, "Engine version")
 		get_tree().quit(2)
 		return
-	var save_path = "user://village.save.json"
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--test-save="):
-			save_path = arg.trim_prefix("--test-save=")
-			test_mode = true
-		if arg.begins_with("--capture-dir="):
-			screenshot_dir = arg.trim_prefix("--capture-dir=")
-		if arg.begins_with("--demo="):
-			demo_stage = arg.trim_prefix("--demo=")
-	adapter = Adapter.new(save_path)
+	var options = TestPaths.scene_args(OS.get_cmdline_user_args())
+	if not options.ok:
+		printerr("Refused unsafe test arguments; player save untouched.")
+		set_process(false)
+		set_process_input(false)
+		get_tree().quit(2)
+		return
+	test_mode = options.test_mode
+	demo_stage = options.demo
+	screenshot_dir = options.capture
+	adapter = Adapter.new(options.save)
 	RenderingServer.set_default_clear_color(Color("fff0ce"))
 	label_at("RIVERKIN  ·  the old inn", Rect2(18, 8, 324, 25), 20)
 	turn_label = label_at("", Rect2(18, 36, 324, 24), 16)
@@ -224,6 +226,9 @@ func _process(delta: float) -> void:
 # Deterministic capture harness: only enabled with an explicitly separate save.
 # These call the real scene callbacks and production adapter, not a mock renderer.
 func demo() -> void:
+	if not test_mode or not TestPaths.isolated(adapter.path):
+		get_tree().quit(2)
+		return
 	if demo_stage != "reopened":
 		adapter.new_save()
 		status.text = "Aunt Sylvie left us the inn, garden, and guestbook.\nWalk and look any time; choose when you like."

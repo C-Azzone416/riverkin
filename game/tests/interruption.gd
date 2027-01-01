@@ -1,17 +1,17 @@
 extends SceneTree
 const Adapter = preload("res://core/local_adapter.gd")
+const TestPaths = preload("res://core/test_paths.gd")
 var save := ""
 var phase := ""
 
 func _initialize() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--save="):
-			save = arg.trim_prefix("--save=")
-		if arg.begins_with("--phase="):
-			phase = arg.trim_prefix("--phase=")
-	if save == "" or phase == "":
+	var options = TestPaths.runner_args(OS.get_cmdline_user_args(), true)
+	if not options.ok:
+		printerr("Refused unsafe test arguments; player save untouched.")
 		quit(2)
 		return
+	save = options.save
+	phase = options.phase
 	var adapter = Adapter.new(save)
 	var action = {"action_version": 1, "id": "crash-garden", "player_id": "p1", "revision": 0, "project": "garden"}
 	if phase == "seed":
