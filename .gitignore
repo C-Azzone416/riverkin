@@ -1,0 +1,51 @@
+# Clubhouse agent manager
+.clubhouse/agents/
+.clubhouse/.local/
+.clubhouse/agents.json
+.clubhouse/agents.json.bak
+.clubhouse/settings.local.json
+.clubhouse/settings.json.bak
+.clubhouse/settings.json.unreadable*
+
+# Godot generated caches and exports
+.godot/
+exports/
+export/
+build/
+export_presets.cfg
+
+# Signing material
+*.p12
+*.pfx
+*.p8
+*.pem
+*.key
+*.keystore
+*.jks
+*.mobileprovision
+*.provisionprofile
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+credentials*
+secrets*
+.aws/
+.ssh/
+
+# Private local saves (fixtures remain tracked)
+user/
+saves/
+private-saves/
+*.save
+*.save.tmp
+*.save.bak
+*.save.json
+*.save.json.tmp
+*.save.json.bak
+
+# Local tooling
+__pycache__/
+*.py[cod]
+.DS_Store

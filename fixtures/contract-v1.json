@@ -1,0 +1,464 @@
+{
+  "fixture_version": 1,
+  "initial_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}},
+  "scenarios": [
+    {
+      "name": "garden-then-crossing-and-persisted-retries",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "reload",
+          "expected_result": {"result_version":1,"status":"loaded","snapshot":{"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}
+        },
+        {
+          "op": "reload",
+          "expected_result": {"result_version":1,"status":"loaded","snapshot":{"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "crossing-first-leaves-garden-available",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-crossing","player_id":"p1","revision":0,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-crossing","revision":1,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"available","crossing":"complete"},"guestbook":[{"project":"crossing","revision":1,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-crossing","player_id":"p1","revision":0,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"a-crossing","revision":1,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-garden","player_id":"p2","revision":1,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"b-garden","revision":2,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p1"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"crossing","revision":1,"text":"The bridge is whole again. I paused halfway to watch the river shine."},{"project":"garden","revision":2,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-crossing","player_id":"p1","revision":0,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"a-crossing","revision":1,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-garden","player_id":"p2","revision":1,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"b-garden","revision":2,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p1"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "reload-before-choosing-keeps-turn",
+      "steps": [
+        {
+          "op": "reload",
+          "expected_result": {"result_version":1,"status":"loaded","snapshot":{"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    },
+    {
+      "name": "off-turn-refused",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"off-turn","player_id":"p2","revision":0,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"off_turn"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    },
+    {
+      "name": "action-from-non-authoritative-player",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"wrong-player","player_id":"p2","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"unauthorized_player"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    },
+    {
+      "name": "unknown-caller-refused",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "spectator",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"unauthorized_player"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    },
+    {
+      "name": "immediate-identical-retry",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "id-conflict-before-stale",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"action_id_conflict"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "authority-before-duplicate",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"unauthorized_player"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "authority-before-conflict",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"unauthorized_player"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "stale-before-off-turn-and-complete",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"stale","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"stale_revision"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "off-turn-before-complete",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"off-and-complete","player_id":"p1","revision":1,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"off_turn"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "complete-refusal-retains-turn-and-id-unreserved",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"project_already_complete"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "stale-refusal-can-be-corrected",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-crossing","player_id":"p2","revision":0,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"stale_revision"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p2",
+          "action": {"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "malformed-before-authority",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "spectator",
+          "action": {"action_version":2,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    },
+    {
+      "name": "future-revision-refused",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"future","player_id":"p1","revision":1,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"stale_revision"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    },
+    {
+      "name": "accepted-id-cannot-change-revision",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":1,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"action_id_conflict"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":1,"active_player_id":"p2","projects":{"garden":"complete","crossing":"available"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}}]}}
+        }
+      ]
+    },
+    {
+      "name": "malformed-types-and-fields",
+      "steps": [
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": [],
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden","extra":true},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"bad/id","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"\u00e9","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"forest"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p3","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":2,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":true,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":true,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":-1,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":0.5,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":"0","project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        },
+        {
+          "op": "submit",
+          "caller": "p1",
+          "action": {"action_version":1,"id":"a-garden","player_id":"p1","revision":9007199254740992,"project":"garden"},
+          "expected_result": {"result_version":1,"status":"refused","reason":"malformed_action"},
+          "expected_snapshot": {"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}
+        }
+      ]
+    }
+  ],
+  "load_cases": [
+    {"name":"missing-primary","raw":null,"expected_result":{"result_version":1,"status":"refused","reason":"missing_save"}},
+    {"name":"valid-initial","raw":"{\"save_version\": 1, \"state\": {\"revision\": 0, \"active_player_id\": \"p1\", \"projects\": {\"garden\": \"available\", \"crossing\": \"available\"}, \"guestbook\": [], \"receipts\": []}}","expected_result":{"result_version":1,"status":"loaded","snapshot":{"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}}},
+    {"name":"valid-complete-history","raw":"{\"save_version\": 1, \"state\": {\"revision\": 2, \"active_player_id\": \"p1\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"complete\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}, {\"project\": \"crossing\", \"revision\": 2, \"text\": \"The bridge is whole again. I paused halfway to watch the river shine.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}, {\"action\": {\"action_version\": 1, \"id\": \"b-crossing\", \"player_id\": \"p2\", \"revision\": 1, \"project\": \"crossing\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"b-crossing\", \"revision\": 2, \"project\": \"crossing\", \"note\": \"The bridge is whole again. I paused halfway to watch the river shine.\", \"next_player_id\": \"p1\"}}]}}","expected_result":{"result_version":1,"status":"loaded","snapshot":{"save_version":1,"state":{"revision":2,"active_player_id":"p1","projects":{"garden":"complete","crossing":"complete"},"guestbook":[{"project":"garden","revision":1,"text":"The garden has room for roots again. I left a little path between the beds."},{"project":"crossing","revision":2,"text":"The bridge is whole again. I paused halfway to watch the river shine."}],"receipts":[{"action":{"action_version":1,"id":"a-garden","player_id":"p1","revision":0,"project":"garden"},"result":{"result_version":1,"status":"applied","action_id":"a-garden","revision":1,"project":"garden","note":"The garden has room for roots again. I left a little path between the beds.","next_player_id":"p2"}},{"action":{"action_version":1,"id":"b-crossing","player_id":"p2","revision":1,"project":"crossing"},"result":{"result_version":1,"status":"applied","action_id":"b-crossing","revision":2,"project":"crossing","note":"The bridge is whole again. I paused halfway to watch the river shine.","next_player_id":"p1"}}]}}}},
+    {"name":"integral-float-version-and-revision","raw":"{\"save_version\": 1e0, \"state\": {\"revision\": 0.0, \"active_player_id\": \"p1\", \"projects\": {\"garden\": \"available\", \"crossing\": \"available\"}, \"guestbook\": [], \"receipts\": []}}","expected_result":{"result_version":1,"status":"loaded","snapshot":{"save_version":1,"state":{"revision":0,"active_player_id":"p1","projects":{"garden":"available","crossing":"available"},"guestbook":[],"receipts":[]}}}},
+    {"name":"unknown-save-version","raw":"{\"save_version\":2}","expected_result":{"result_version":1,"status":"refused","reason":"unknown_save_version"}},
+    {"name":"unknown-before-shape-validation","raw":"{\"save_version\":2,\"state\":false,\"extra\":1}","expected_result":{"result_version":1,"status":"refused","reason":"unknown_save_version"}},
+    {"name":"zero-is-unsupported-version","raw":"{\"save_version\":0}","expected_result":{"result_version":1,"status":"refused","reason":"unknown_save_version"}},
+    {"name":"empty-file","raw":"","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"partial-json","raw":"{\"save_version\":1,\"state\":","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"not-an-object","raw":"[]","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"missing-version","raw":"{}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"boolean-version","raw":"{\"save_version\":true}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"string-version","raw":"{\"save_version\":\"1\"}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"fractional-version","raw":"{\"save_version\":1.5}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"rounded-fraction-is-not-integer","raw":"{\"save_version\":1.00000000000000001}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"unsafe-version","raw":"{\"save_version\":9007199254740992}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"missing-state","raw":"{\"save_version\":1}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"duplicate-root-key","raw":"{\"save_version\":1,\"save_version\":2}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"non-json-constant","raw":"{\"save_version\":NaN}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"non-finite-number","raw":"{\"save_version\":1e999}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"trailing-comma","raw":"{\"save_version\":1,}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"inconsistent-turn","raw":"{\"save_version\": 1, \"state\": {\"revision\": 1, \"active_player_id\": \"p1\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}]}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"missing-receipts","raw":"{\"save_version\": 1, \"state\": {\"revision\": 1, \"active_player_id\": \"p2\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}], \"receipts\": []}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"wrong-note","raw":"{\"save_version\": 1, \"state\": {\"revision\": 1, \"active_player_id\": \"p2\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"Changed text.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}]}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"wrong-receipt-result","raw":"{\"save_version\": 1, \"state\": {\"revision\": 1, \"active_player_id\": \"p2\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p1\"}}]}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"duplicate-accepted-id","raw":"{\"save_version\": 1, \"state\": {\"revision\": 1, \"active_player_id\": \"p2\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}, {\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}]}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"boolean-revision","raw":"{\"save_version\": 1, \"state\": {\"revision\": true, \"active_player_id\": \"p2\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}]}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"unknown-state-key","raw":"{\"save_version\": 1, \"state\": {\"revision\": 1, \"active_player_id\": \"p2\", \"projects\": {\"garden\": \"complete\", \"crossing\": \"available\"}, \"guestbook\": [{\"project\": \"garden\", \"revision\": 1, \"text\": \"The garden has room for roots again. I left a little path between the beds.\"}], \"receipts\": [{\"action\": {\"action_version\": 1, \"id\": \"a-garden\", \"player_id\": \"p1\", \"revision\": 0, \"project\": \"garden\"}, \"result\": {\"result_version\": 1, \"status\": \"applied\", \"action_id\": \"a-garden\", \"revision\": 1, \"project\": \"garden\", \"note\": \"The garden has room for roots again. I left a little path between the beds.\", \"next_player_id\": \"p2\"}}], \"art\": \"not-allowed\"}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}},
+    {"name":"duplicate-nested-key","raw":"{\"save_version\": 1, \"state\": {\"revision\": 0, \"revision\": 1, \"active_player_id\": \"p1\", \"projects\": {\"garden\": \"available\", \"crossing\": \"available\"}, \"guestbook\": [], \"receipts\": []}}","expected_result":{"result_version":1,"status":"refused","reason":"corrupt_save"}}
+  ]
+}
