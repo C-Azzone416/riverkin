@@ -110,7 +110,7 @@ func verify_layout() -> void:
 	scene.adapter.snapshot = fresh.duplicate(true)
 	scene.reset_view()
 	scene.refresh()
-	check(scene.marker.text == "Garden available · Bridge available", "plain available header")
+	check(scene.marker.text == "Garden overgrown · Bridge broken", "plain incomplete header")
 	check(scene.turn_label.text == "Mica's turn · You are Mica", "turn header has no revision")
 	scene.walk_to(Vector2(162,142))
 	check(scene.target == scene.positions[scene.selected], "tap cannot reach far bank before repair")
@@ -118,7 +118,15 @@ func verify_layout() -> void:
 	check(scene.positions[scene.selected] == Vector2(55,165), "long key step cannot tunnel through river")
 	scene.adapter.snapshot = repaired.duplicate(true)
 	scene.refresh()
-	check(scene.marker.text == "Garden available · Bridge repaired", "plain repaired header")
+	check(scene.marker.text == "Garden overgrown · Bridge repaired", "plain repaired header")
+	check(scene.buttons[3].text == "Inspect bridge", "inspection button uses bridge display name")
+	scene.inspect("crossing")
+	check(scene.dialog.dialog_text.begins_with("The bridge is complete."), "completed project text uses bridge display name")
+	scene.dialog.hide()
+	scene.guestbook()
+	check(scene.dialog.dialog_text.begins_with("Bridge · turn 1"), "guestbook heading uses bridge display name")
+	check(scene.dialog.dialog_text.contains(Model.NOTES.crossing), "guestbook contract note is unchanged")
+	scene.dialog.hide()
 	scene.walk_to(Vector2(162,142))
 	for step in range(500):
 		scene._process(0.02)
@@ -147,7 +155,7 @@ func verify_layout() -> void:
 	var garden = Model.reduce(fresh, "p1", {"action_version":1,"id":"view-garden","player_id":"p1","revision":0,"project":"garden"}).snapshot
 	scene.adapter.snapshot = garden
 	scene.refresh()
-	check(scene.marker.text == "Garden restored · Bridge available", "plain restored header")
+	check(scene.marker.text == "Garden restored · Bridge broken", "plain restored header")
 	check(scene.dialog.get_theme_stylebox("panel", "AcceptDialog").bg_color == Color("f3dfb4"), "guestbook uses warm paper")
 	check(scene.dialog.get_ok_button().get_theme_stylebox("normal").bg_color == Color("b8ae99"), "dialog button uses warm grey")
 	for button in [scene.buttons[0], scene.dialog.get_ok_button(), scene.choice.get_ok_button()]:
@@ -165,6 +173,7 @@ func verify_layout() -> void:
 	verify_title_bar(scene.dialog, viewport, scene.DIALOG_TITLE_HEIGHT)
 	scene.dialog.hide()
 	scene.inspect("crossing")
+	check(scene.choice.title == "Repair bridge", "choice title uses bridge display name")
 	await process_frame
 	verify_title_bar(scene.choice, viewport, scene.DIALOG_TITLE_HEIGHT)
 	scene.choice.hide()

@@ -6,6 +6,7 @@ const TestPaths = preload("res://core/test_paths.gd")
 const DIALOG_TITLE_HEIGHT = 32
 const ENGINE_PIN = "4.8.stable.official.6b1d9928d"
 const NAMES = {"p1": "Mica", "p2": "Brindle"}
+const PROJECT_LABELS = {"garden": "Garden", "crossing": "Bridge"}
 # Uniform 3/2 scale of the 180x320 logical art (3/4 of the PNG).
 const ART_RECT = Rect2(45, 90, 270, 480)
 const WORLD_SIZE = Vector2(180, 320)
@@ -176,7 +177,7 @@ func _ready() -> void:
 	button_at("Be Mica", Rect2(18, 653, 156, 36), func(): select_player("p1"))
 	button_at("Be Brindle", Rect2(186, 653, 156, 36), func(): select_player("p2"))
 	button_at("Inspect garden", Rect2(18, 695, 156, 38), func(): inspect("garden"))
-	button_at("Inspect crossing", Rect2(186, 695, 156, 38), func(): inspect("crossing"))
+	button_at("Inspect bridge", Rect2(186, 695, 156, 38), func(): inspect("crossing"))
 	button_at("Look", Rect2(18, 739, 74, 38), look)
 	button_at("Guestbook", Rect2(98, 739, 112, 38), guestbook)
 	button_at("New game", Rect2(216, 739, 126, 38), reset_prompt)
@@ -216,7 +217,7 @@ func refresh() -> void:
 	var crossing_done = state.projects.crossing == "complete"
 	world.texture = scene_textures["both-done" if garden_done and crossing_done else ("garden-restored" if garden_done else ("crossing-repaired" if crossing_done else "before"))]
 	turn_label.text = "%s's turn · You are %s" % [NAMES[state.active_player_id], NAMES[selected]] if adapter.ready else "No save loaded · Choose New game"
-	marker.text = "Garden %s · Bridge %s" % ["restored" if garden_done else "available", "repaired" if crossing_done else "available"]
+	marker.text = "Garden %s · Bridge %s" % ["restored" if garden_done else "overgrown", "repaired" if crossing_done else "broken"]
 	recover_positions()
 
 func inspect(project: String) -> void:
@@ -226,11 +227,11 @@ func inspect(project: String) -> void:
 	var state = adapter.snapshot.state
 	if state.projects[project] == "complete":
 		dialog.title = "A shared change"
-		dialog.dialog_text = "The %s is complete. Enjoy it freely; the other project stays available." % project
+		dialog.dialog_text = "The %s is complete. Enjoy it freely; the other project stays available." % PROJECT_LABELS[project].to_lower()
 		dialog.popup_centered()
 		return
 	pending = {"action_version": 1, "id": "choice-%d-%s-%s" % [state.revision, selected, project], "player_id": selected, "revision": state.revision, "project": project}
-	choice.title = "Restore garden" if project == "garden" else "Repair crossing"
+	choice.title = "Restore garden" if project == "garden" else "Repair bridge"
 	choice.dialog_text = "%s holds the turn. You are %s.\n\n%s\n\nUses your turn. The turn passes automatically.\nThe other project remains available." % [NAMES[state.active_player_id], NAMES[selected], "Make room for roots and a path between the beds." if project == "garden" else "Join the two banks with a continuous timber deck."]
 	choice.popup_centered()
 
@@ -263,7 +264,7 @@ func guestbook() -> void:
 	var notes = adapter.snapshot.state.guestbook
 	dialog.dialog_text = "The pages are waiting. No need to hurry." if notes.is_empty() else ""
 	for note in notes:
-		dialog.dialog_text += "%s · turn %d\n%s\n\n" % [note.project.capitalize(), note.revision, note.text]
+		dialog.dialog_text += "%s · turn %d\n%s\n\n" % [PROJECT_LABELS[note.project], note.revision, note.text]
 	dialog.popup_centered()
 
 func reset_prompt() -> void:
@@ -366,14 +367,14 @@ func demo() -> void:
 		confirm_choice()
 		if demo_stage == "turn-passed":
 			select_player("p2")
-			status.text = "Turn passed to Brindle. The garden is restored.\nThe crossing is still available."
+			status.text = "Turn passed to Brindle. The garden is restored.\nThe bridge is still available."
 	elif demo_stage == "off-turn":
 		select_player("p2")
 		inspect("garden")
 		choice.hide()
 		confirm_choice()
 	elif demo_stage == "reopened":
-		status.text = "Closed and reopened · Brindle's saved turn kept.\nThe garden is restored; crossing stays available."
+		status.text = "Closed and reopened · Brindle's saved turn kept.\nThe garden is restored; bridge stays available."
 
 func capture() -> void:
 	if screenshot_dir != "":
