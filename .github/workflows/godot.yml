@@ -1,0 +1,38 @@
+name: Godot contract and app interruption
+on:
+  pull_request:
+    branches: [poc/contract]
+  push:
+    branches: [poc/play]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Fetch only official Linux editor, verify published checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          asset=Godot_v4.8-stable_linux.x86_64.zip
+          curl --fail --location --proto '=https' --tlsv1.2 --retry 2 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$asset" -o "$asset"
+          # SHA-256 published in the official 4.8-stable release asset listing:
+          # https://github.com/godotengine/godot-builds/releases/expanded_assets/4.8-stable
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $asset" | sha256sum --check --strict
+          unzip -q "$asset" -d godot-editor
+          chmod +x godot-editor/Godot_v4.8-stable_linux.x86_64
+          test "$(godot-editor/Godot_v4.8-stable_linux.x86_64 --version)" = '4.8.stable.official.6b1d9928d'
+          echo "GODOT=$RUNNER_TEMP/godot-editor/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Shared fixture checker
+        run: python3 tools/check_fixtures.py
+      - name: Fresh clone, headless startup, reducer and atomic-save tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-hardlinks "$GITHUB_WORKSPACE" "$RUNNER_TEMP/riverkin-fresh"
+          python3 "$RUNNER_TEMP/riverkin-fresh/tools/run_godot_checks.py" --godot "$GODOT" --scratch "$RUNNER_TEMP"

@@ -82,7 +82,7 @@ not be pruned; a future larger game needs an explicit version/migration design.
   the current loaded state, atomically saves a fresh success, and returns a
   result. It never trusts a caller-supplied snapshot. Serial execution includes
   persistence; there is no concurrent submit or load during a commit.
-- New-save creation is an explicit adapter operation that durably writes the
+- New-save creation is an explicit adapter operation that atomically writes the
   exact fresh snapshot, never a silent response to a failed load. It does not
   consume a turn.
 
@@ -162,20 +162,23 @@ that requires the user's intentional reset. Never use real family data.
 
 For a fresh accepted choice, the adapter produces the complete new snapshot in
 memory, validates it, writes a temp file in the same directory as the primary,
-flushes and synchronizes the file, closes it, atomically replaces the primary,
-and synchronizes the directory where supported. A temp file is never loaded as
+flushes the file, closes it, and atomically replaces the primary by a same-directory
+rename. This proof of concept protects against app interruption. Godot FileAccess
+does not expose file or directory fsync: power-loss durability is NOT guaranteed
+and is deferred to a future platform persistence implementation. A temp file is never loaded as
 a primary or automatically promoted. If there is no primary, return
 `missing_save` even if a temp exists. If the primary is corrupt, report it even
 if a temp looks valid. Preserve failed-load bytes for intentional recovery.
 
 Before replacement, a storage error returns `storage_failure` and leaves the
 old primary and published in-memory state unchanged. If replacement may already
-have occurred but durability cannot be confirmed, return `storage_unknown`,
+have occurred but completion cannot be confirmed, return `storage_unknown`,
 freeze submits, and require a fresh `load`. Retry the original id after load;
 the persisted receipt decides whether it has already happened. Publish a success
-only after durable commit. On interruption, recovery must see the complete old
+only after successful atomic replacement. On interruption, recovery must see the complete old
 or complete new valid snapshot, never a partial mixture. Platform-specific
-atomic-replace/durability proof is an implementation gate, not a claim made by
+atomic-replace app-interruption proof is an implementation gate; power-loss
+durability remains deferred and is not an acceptance claim, not a claim made by
 the in-memory checker. Private save files and temp files stay outside fixtures
 and source control; the app should use its platform user-data directory.
 

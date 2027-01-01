@@ -1,0 +1,253 @@
+extends Control
+const Adapter = preload("res://core/local_adapter.gd")
+const Model = preload("res://core/reducer.gd")
+const ENGINE_PIN = "4.8.stable.official.6b1d9928d"
+const NAMES = {"p1": "Mica", "p2": "Brindle"}
+const ART_RECT = Rect2(36, 86, 288, 512)
+var adapter
+var selected := "p1"
+var positions = {"p1": Vector2(55, 165), "p2": Vector2(83, 174)}
+var target = Vector2(55, 165)
+var scene_textures: Dictionary = {}
+var avatar_textures: Dictionary = {}
+var world: TextureRect
+var sprites: Dictionary = {}
+var turn_label: Label
+var marker: Label
+var status: Label
+var dialog: AcceptDialog
+var choice: ConfirmationDialog
+var pending: Dictionary = {}
+var test_mode := false
+var screenshot_dir := ""
+var demo_stage := ""
+var elapsed := 0.0
+var captured := false
+var note_ready := true
+
+func label_at(text: String, rect: Rect2, font_size := 15) -> Label:
+	var item = Label.new()
+	item.text = text
+	item.position = rect.position
+	item.size = rect.size
+	item.add_theme_font_size_override("font_size", font_size)
+	item.add_theme_color_override("font_color", Color("493d3b"))
+	item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(item)
+	return item
+
+func button_at(text: String, rect: Rect2, callback: Callable) -> Button:
+	var item = Button.new()
+	item.text = text
+	item.position = rect.position
+	item.size = rect.size
+	item.add_theme_font_size_override("font_size", 14)
+	item.pressed.connect(callback)
+	add_child(item)
+	return item
+
+func texture_file(name: String, avatar := false) -> ImageTexture:
+	# Reading raw PNGs needs no .godot import cache, including on first launch.
+	var image = Image.load_from_file("res://art/" + name + ".png")
+	if avatar:
+		image.convert(Image.FORMAT_RGBA8)
+		for y in image.get_height():
+			for x in image.get_width():
+				if image.get_pixel(x, y).to_html(false) == "f3dfb4":
+					image.set_pixel(x, y, Color.TRANSPARENT)
+	return ImageTexture.create_from_image(image)
+
+func _ready() -> void:
+	var engine = Engine.get_version_info()
+	if engine.major != 4 or engine.minor != 8 or engine.patch != 0 or engine.status != "stable" or engine.build != "official" or not engine.hash.begins_with("6b1d9928d"):
+		OS.alert("Riverkin requires Godot " + ENGINE_PIN, "Engine version")
+		get_tree().quit(2)
+		return
+	var save_path = "user://village.save.json"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--test-save="):
+			save_path = arg.trim_prefix("--test-save=")
+			test_mode = true
+		if arg.begins_with("--capture-dir="):
+			screenshot_dir = arg.trim_prefix("--capture-dir=")
+		if arg.begins_with("--demo="):
+			demo_stage = arg.trim_prefix("--demo=")
+	adapter = Adapter.new(save_path)
+	RenderingServer.set_default_clear_color(Color("fff0ce"))
+	label_at("RIVERKIN  ·  the old inn", Rect2(18, 8, 324, 25), 20)
+	turn_label = label_at("", Rect2(18, 36, 324, 24), 16)
+	marker = label_at("", Rect2(18, 61, 324, 24), 13)
+	world = TextureRect.new()
+	world.position = ART_RECT.position
+	world.size = ART_RECT.size
+	world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	world.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(world)
+	for name in ["before", "garden-restored", "crossing-repaired", "both-done"]:
+		scene_textures[name] = texture_file(name)
+	avatar_textures.p1 = texture_file("mica", true)
+	avatar_textures.p2 = texture_file("brindle", true)
+	for player in ["p1", "p2"]:
+		var sprite = TextureRect.new()
+		sprite.texture = avatar_textures[player]
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.size = Vector2(38.4, 48)
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(sprite)
+		sprites[player] = sprite
+	status = label_at("", Rect2(18, 603, 324, 47), 14)
+	button_at("Be Mica", Rect2(18, 653, 156, 36), func(): select_player("p1"))
+	button_at("Be Brindle", Rect2(186, 653, 156, 36), func(): select_player("p2"))
+	button_at("Inspect garden", Rect2(18, 695, 156, 38), func(): inspect("garden"))
+	button_at("Inspect crossing", Rect2(186, 695, 156, 38), func(): inspect("crossing"))
+	button_at("Look", Rect2(18, 739, 74, 38), look)
+	button_at("Guestbook", Rect2(98, 739, 112, 38), guestbook)
+	button_at("New game", Rect2(216, 739, 126, 38), reset_prompt)
+	label_at("Tap the ground or use arrow keys to walk, any time.", Rect2(18, 780, 324, 20), 12)
+	dialog = AcceptDialog.new()
+	dialog.title = "The old inn"
+	dialog.min_size = Vector2i(320, 160)
+	dialog.dialog_autowrap = true
+	add_child(dialog)
+	choice = ConfirmationDialog.new()
+	choice.min_size = Vector2i(320, 240)
+	choice.dialog_autowrap = true
+	choice.get_ok_button().text = "Confirm · Uses your turn"
+	choice.confirmed.connect(confirm_choice)
+	add_child(choice)
+	var loaded = adapter.load_save()
+	if loaded.status == "loaded":
+		status.text = "Welcome back. Your saved turn is kept."
+	else:
+		status.text = "Save: %s. Choose New game to begin or reset intentionally." % loaded.reason
+	refresh()
+	if demo_stage != "" and test_mode:
+		call_deferred("demo")
+
+func select_player(player: String) -> void:
+	selected = player
+	target = positions[player]
+	status.text = "You are %s. Walk, look, or inspect freely." % NAMES[player]
+	refresh()
+
+func refresh() -> void:
+	var state = adapter.snapshot.state if adapter.ready else Model.fresh().state
+	var garden_done = state.projects.garden == "complete"
+	var crossing_done = state.projects.crossing == "complete"
+	world.texture = scene_textures["both-done" if garden_done and crossing_done else ("garden-restored" if garden_done else ("crossing-repaired" if crossing_done else "before"))]
+	turn_label.text = "%s's turn · You are %s · r%d" % [NAMES[state.active_player_id], NAMES[selected], state.revision] if adapter.ready else "No loaded save · explicit New game needed"
+	marker.text = "Garden %s  ·  Crossing %s" % ["RESTORED ✓" if garden_done else "available", "WHOLE ✓" if crossing_done else "available"]
+
+func inspect(project: String) -> void:
+	if not adapter.ready:
+		status.text = "Load a valid save or intentionally start a New game first."
+		return
+	var state = adapter.snapshot.state
+	if state.projects[project] == "complete":
+		dialog.title = "A shared change"
+		dialog.dialog_text = "The %s is complete. Enjoy it freely; the other project stays available." % project
+		dialog.popup_centered()
+		return
+	pending = {"action_version": 1, "id": "choice-%d-%s-%s" % [state.revision, selected, project], "player_id": selected, "revision": state.revision, "project": project}
+	choice.title = "Restore garden" if project == "garden" else "Repair crossing"
+	choice.dialog_text = "%s holds the turn. You are %s.\n\n%s\n\nUses your turn. The turn passes automatically.\nThe other project remains available." % [NAMES[state.active_player_id], NAMES[selected], "Make room for roots and a path between the beds." if project == "garden" else "Join the two banks with a continuous timber deck."]
+	choice.popup_centered()
+
+func confirm_choice() -> void:
+	if pending.is_empty():
+		return
+	var result = adapter.submit(selected, pending)
+	if result.status == "applied":
+		status.text = "%s %s. Turn passed to %s.\nSee the change here; the guestbook can wait." % ["Garden" if result.project == "garden" else "Crossing", "restored" if result.project == "garden" else "repaired", NAMES[result.next_player_id]]
+		note_ready = false
+		get_tree().create_timer(1.2).timeout.connect(func(): note_ready = true)
+	elif result.reason == "off_turn":
+		status.text = "Refused · off turn. %s still holds the turn.\nYou can keep walking and looking." % NAMES[adapter.snapshot.state.active_player_id]
+	else:
+		status.text = "Refused · %s. Reload before retry if storage is uncertain." % result.reason
+	refresh()
+
+func look() -> void:
+	dialog.title = "Aunt Sylvie's gift"
+	dialog.dialog_text = "Aunt Sylvie left us her old inn, a quiet garden, and a guestbook.\n\nThe river shines below the mountains. There is room to wander.\n\nWalk and look any time. Only a confirmed project uses a turn."
+	dialog.popup_centered()
+
+func guestbook() -> void:
+	if not adapter.ready:
+		return
+	if not note_ready:
+		status.text = "Take a moment to see the shared change in the village."
+		return
+	dialog.title = "The guestbook"
+	var notes = adapter.snapshot.state.guestbook
+	dialog.dialog_text = "The pages are waiting. No need to hurry." if notes.is_empty() else ""
+	for note in notes:
+		dialog.dialog_text += "%s · turn %d\n%s\n\n" % [note.project.capitalize(), note.revision, note.text]
+	dialog.popup_centered()
+
+func reset_prompt() -> void:
+	var reset = ConfirmationDialog.new()
+	reset.title = "Start a new village?"
+	reset.dialog_text = "This deliberately replaces this local save.\nBoth projects and the guestbook start fresh.\nMica holds the first turn."
+	reset.min_size = Vector2i(320, 170)
+	reset.dialog_autowrap = true
+	reset.get_ok_button().text = "Replace save · New game"
+	reset.confirmed.connect(func():
+		var result = adapter.new_save()
+		pending = {}
+		selected = "p1"
+		status.text = "Aunt Sylvie left us the inn, garden, and guestbook.\nWelcome. Walk and look as long as you like." if result.status == "loaded" else "Save refused: " + result.reason
+		refresh()
+		reset.queue_free())
+	reset.canceled.connect(reset.queue_free)
+	add_child(reset)
+	reset.popup_centered()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and ART_RECT.has_point(event.position) and not choice.visible and not dialog.visible:
+		target = ((event.position - ART_RECT.position) / 1.6).clamp(Vector2(12, 155), Vector2(166, 296))
+
+func _process(delta: float) -> void:
+	var direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if direction != Vector2.ZERO and not choice.visible and not dialog.visible:
+		target = (positions[selected] + direction * 55 * delta).clamp(Vector2(12, 155), Vector2(166, 296))
+	positions[selected] = positions[selected].move_toward(target, delta * 55)
+	for player in sprites:
+		sprites[player].position = ART_RECT.position + (positions[player] - Vector2(11, 5)) * 1.6
+		sprites[player].modulate = Color.WHITE if player == selected else Color(0.8, 0.8, 0.8)
+	if demo_stage != "" and test_mode and not captured:
+		elapsed += delta
+		if elapsed > 2.0:
+			captured = true
+			capture()
+
+# Deterministic capture harness: only enabled with an explicitly separate save.
+# These call the real scene callbacks and production adapter, not a mock renderer.
+func demo() -> void:
+	if demo_stage != "reopened":
+		adapter.new_save()
+		status.text = "Aunt Sylvie left us the inn, garden, and guestbook.\nWalk and look any time; choose when you like."
+	refresh()
+	if demo_stage in ["garden-before", "crossing-before"]:
+		inspect("garden" if demo_stage == "garden-before" else "crossing")
+	elif demo_stage in ["garden-after", "crossing-after", "turn-passed"]:
+		inspect("crossing" if demo_stage == "crossing-after" else "garden")
+		choice.hide()
+		confirm_choice()
+		if demo_stage == "turn-passed":
+			select_player("p2")
+			status.text = "Turn passed to Brindle. The garden is restored.\nThe crossing is still available."
+	elif demo_stage == "off-turn":
+		select_player("p2")
+		inspect("garden")
+		choice.hide()
+		confirm_choice()
+	elif demo_stage == "reopened":
+		status.text = "Closed and reopened · Brindle's saved turn kept.\nThe garden is restored; crossing stays available."
+
+func capture() -> void:
+	if screenshot_dir != "":
+		await RenderingServer.frame_post_draw
+		var error = get_viewport().get_texture().get_image().save_png(screenshot_dir.path_join(demo_stage + ".png"))
+		print("Screenshot ", demo_stage, ": ", error)
+	get_tree().quit()
