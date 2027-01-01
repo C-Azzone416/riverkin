@@ -1,4 +1,6 @@
 extends SceneTree
+const Walking = preload("res://core/walking.gd")
+const Model = preload("res://core/reducer.gd")
 const TestPaths = preload("res://core/test_paths.gd")
 var failures := 0
 var checks := 0
@@ -52,7 +54,7 @@ func verify_layout() -> void:
 		for other in range(index + 1, scene.buttons.size()):
 			check(not button.get_global_rect().intersects(scene.buttons[other].get_global_rect()), "buttons do not overlap")
 	# Avatar bounds and tap mapping use the same transform as the artwork.
-	for point in [scene.WALK_MIN, Vector2(scene.WALK_MAX.x, scene.WALK_MIN.y), scene.WALK_MAX, Vector2(scene.WALK_MIN.x, scene.WALK_MAX.y)]:
+	for point in [Vector2(12,130), Vector2(110,130), Vector2(110,295), Vector2(12,295)]:
 		check(scene.screen_to_world(scene.world_to_screen(point)).is_equal_approx(point), "coordinate round trip")
 		for player in scene.positions:
 			scene.positions[player] = point
@@ -68,6 +70,70 @@ func verify_layout() -> void:
 		tap.position = scene.world_to_screen(point)
 		scene._input(tap)
 		check(scene.target.is_equal_approx(point), "tap matches avatar coordinates")
+	# Reachability must account for every point in a segment, not just its ends.
+	for bridge in [false, true]:
+		check(Walking.allowed(Vector2(60, 200), bridge), "garden remains walkable")
+		check(Walking.allowed(Vector2(162, 142), bridge), "bench clearing is land")
+		check(not Walking.allowed(Vector2(150, 220), bridge), "river outside deck is never walkable")
+		check(not Walking.segment(Vector2(110, 200), Vector2(163, 200), bridge), "cannot cut across river below bridge")
+		check(Walking.segment(Walking.WEST, Walking.EAST, bridge) == bridge, "span passable only after repair")
+		var crossing_route = Walking.route(Vector2(83,174), Vector2(162,142), bridge)
+		check(crossing_route.is_empty() != bridge, "far bank reachable only via repaired span")
+		if bridge:
+			var previous = Vector2(83,174)
+			for waypoint in crossing_route:
+				check(Walking.segment(previous, waypoint, true), "all routed segments safe")
+				previous = waypoint
+			for x in range(111, 154):
+				check(Walking.allowed(Vector2(x,171), true), "continuous walking surface bank to bank")
+	# Exercise real movement handlers, recovery, header and selection with valid
+	# in-memory snapshots. View operations must not mutate state or write saves.
+	var fresh = Model.fresh()
+	var repaired = Model.reduce(fresh, "p1", {"action_version":1,"id":"view-crossing","player_id":"p1","revision":0,"project":"crossing"}).snapshot
+	scene.adapter.ready = true
+	scene.adapter.snapshot = fresh.duplicate(true)
+	scene.reset_view()
+	scene.refresh()
+	check(scene.marker.text == "Garden available · Bridge available", "plain available header")
+	check(scene.turn_label.text == "Mica's turn · You are Mica", "turn header has no revision")
+	scene.walk_to(Vector2(162,142))
+	check(scene.target == scene.positions[scene.selected], "tap cannot reach far bank before repair")
+	scene.walk_step(Vector2(162,142))
+	check(scene.positions[scene.selected] == Vector2(55,165), "long key step cannot tunnel through river")
+	scene.adapter.snapshot = repaired.duplicate(true)
+	scene.refresh()
+	check(scene.marker.text == "Garden available · Bridge repaired", "plain repaired header")
+	scene.walk_to(Vector2(162,142))
+	for step in range(500):
+		scene._process(0.02)
+		check(Walking.allowed(scene.positions[scene.selected], true), "tap route keeps feet dry at each step")
+	check(scene.positions[scene.selected].distance_to(Vector2(162,142)) < 0.1, "tap route reaches bench after repair")
+	for player in ["p1", "p2"]:
+		scene.select_player(player)
+		scene._process(0.0)
+		for sprite in scene.sprites.values():
+			check(sprite.modulate == Color.WHITE and sprite.self_modulate == Color.WHITE, "both avatars retain original colours")
+		var ring_center = scene.world_to_screen(scene.positions[player] + Vector2(1,20))
+		check(scene.selection_ring.position.is_equal_approx(ring_center), "selection ring follows active avatar")
+		for vertex in scene.selection_ring.points:
+			check(scene.ART_RECT.has_point(ring_center + vertex), "selection ring stays within scene")
+	check(Model.equal(scene.adapter.snapshot, repaired), "movement and selection leave snapshot unchanged")
+	# Reset/reload of an unrepaired state cannot strand a previous visitor.
+	scene.positions.p1 = Vector2(162,142)
+	scene.positions.p2 = Vector2(133,171)
+	scene.adapter.snapshot = fresh.duplicate(true)
+	scene.refresh()
+	for point in scene.positions.values():
+		check(Walking.segment(point, Vector2(55,165), false), "reload recovers onto accessible west land")
+	scene.reset_view()
+	check(scene.positions.p1 == Vector2(55,165) and scene.positions.p2 == Vector2(83,174), "new game resets view positions")
+	check(Model.equal(scene.adapter.snapshot, fresh), "recovery leaves turn snapshot unchanged")
+	var garden = Model.reduce(fresh, "p1", {"action_version":1,"id":"view-garden","player_id":"p1","revision":0,"project":"garden"}).snapshot
+	scene.adapter.snapshot = garden
+	scene.refresh()
+	check(scene.marker.text == "Garden restored · Bridge available", "plain restored header")
+	check(scene.dialog.get_theme_stylebox("panel", "AcceptDialog").bg_color == Color("f3dfb4"), "guestbook uses warm paper")
+	check(scene.dialog.get_ok_button().get_theme_stylebox("normal").bg_color == Color("b8ae99"), "dialog button uses warm grey")
 	print("Layout checks: %d assertions, %d failures; 360x800, four art states, three status lines, avatar bounds and taps." % [checks, failures])
 	scene.queue_free()
 	await process_frame

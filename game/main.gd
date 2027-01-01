@@ -1,6 +1,7 @@
 extends Control
 const Adapter = preload("res://core/local_adapter.gd")
 const Model = preload("res://core/reducer.gd")
+const Walking = preload("res://core/walking.gd")
 const TestPaths = preload("res://core/test_paths.gd")
 const ENGINE_PIN = "4.8.stable.official.6b1d9928d"
 const NAMES = {"p1": "Mica", "p2": "Brindle"}
@@ -9,12 +10,14 @@ const ART_RECT = Rect2(45, 90, 270, 480)
 const WORLD_SIZE = Vector2(180, 320)
 const AVATAR_SIZE = Vector2(24, 30)
 const AVATAR_ORIGIN = Vector2(11, 5)
-const WALK_MIN = Vector2(12, 155)
-const WALK_MAX = Vector2(166, 295)
+const WALK_MIN = Walking.MIN
+const WALK_MAX = Walking.MAX
 var adapter
 var selected := "p1"
 var positions = {"p1": Vector2(55, 165), "p2": Vector2(83, 174)}
 var target = Vector2(55, 165)
+var route: Array[Vector2] = []
+var selection_ring: Line2D
 var scene_textures: Dictionary = {}
 var avatar_textures: Dictionary = {}
 var buttons: Array[Button] = []
@@ -32,6 +35,32 @@ var demo_stage := ""
 var elapsed := 0.0
 var captured := false
 var note_ready := true
+
+func paper_style(fill: String, border := "725043") -> StyleBoxFlat:
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(fill)
+	style.border_color = Color(border)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	return style
+
+func apply_palette() -> void:
+	theme = Theme.new()
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var fill = {"normal": "b8ae99", "hover": "cdc1a8", "pressed": "a59b87", "disabled": "d3c9b6", "focus": "cdc1a8"}[state]
+		theme.set_stylebox(state, "Button", paper_style(fill))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+		theme.set_color(state, "Button", Color("493d3b"))
+	theme.set_color("font_color", "Label", Color("493d3b"))
+	theme.set_stylebox("panel", "AcceptDialog", paper_style("f3dfb4"))
+	theme.set_stylebox("panel", "PopupPanel", paper_style("f3dfb4"))
+	theme.set_stylebox("embedded_border", "Window", paper_style("e7d3a0"))
+	theme.set_color("title_color", "Window", Color("493d3b"))
+	theme.set_color("title_outline_modulate", "Window", Color.TRANSPARENT)
 
 func label_at(text: String, rect: Rect2, font_size := 15) -> Label:
 	var item = Label.new()
@@ -83,6 +112,7 @@ func _ready() -> void:
 	demo_stage = options.demo
 	screenshot_dir = options.capture
 	adapter = Adapter.new(options.save)
+	apply_palette()
 	RenderingServer.set_default_clear_color(Color("fff0ce"))
 	label_at("RIVERKIN  ·  the old inn", Rect2(18, 8, 324, 25), 20)
 	turn_label = label_at("", Rect2(18, 36, 324, 24), 16)
@@ -97,6 +127,14 @@ func _ready() -> void:
 	add_child(world)
 	for name in ["before", "garden-restored", "crossing-repaired", "both-done"]:
 		scene_textures[name] = texture_file(name)
+	selection_ring = Line2D.new()
+	selection_ring.width = 2.0
+	selection_ring.default_color = Color("493d3b")
+	selection_ring.closed = true
+	for i in 24:
+		var angle = TAU * i / 24.0
+		selection_ring.add_point(Vector2(cos(angle) * 10, sin(angle) * 4) * (ART_RECT.size / WORLD_SIZE))
+	add_child(selection_ring)
 	avatar_textures.p1 = texture_file("mica", true)
 	avatar_textures.p2 = texture_file("brindle", true)
 	for player in ["p1", "p2"]:
@@ -122,11 +160,13 @@ func _ready() -> void:
 	button_at("New game", Rect2(216, 739, 126, 38), reset_prompt)
 	label_at("Tap the ground or use arrow keys to walk, any time.", Rect2(18, 780, 324, 20), 12)
 	dialog = AcceptDialog.new()
+	dialog.theme = theme
 	dialog.title = "The old inn"
 	dialog.min_size = Vector2i(320, 160)
 	dialog.dialog_autowrap = true
 	add_child(dialog)
 	choice = ConfirmationDialog.new()
+	choice.theme = theme
 	choice.min_size = Vector2i(320, 240)
 	choice.dialog_autowrap = true
 	choice.get_ok_button().text = "Confirm · Uses your turn"
@@ -144,6 +184,7 @@ func _ready() -> void:
 func select_player(player: String) -> void:
 	selected = player
 	target = positions[player]
+	route.clear()
 	status.text = "You are %s. Walk, look, or inspect freely." % NAMES[player]
 	refresh()
 
@@ -152,8 +193,9 @@ func refresh() -> void:
 	var garden_done = state.projects.garden == "complete"
 	var crossing_done = state.projects.crossing == "complete"
 	world.texture = scene_textures["both-done" if garden_done and crossing_done else ("garden-restored" if garden_done else ("crossing-repaired" if crossing_done else "before"))]
-	turn_label.text = "%s's turn · You are %s · r%d" % [NAMES[state.active_player_id], NAMES[selected], state.revision] if adapter.ready else "No save loaded · Choose New game"
-	marker.text = "Garden %s  ·  Crossing %s" % ["RESTORED ✓" if garden_done else "available", "WHOLE ✓" if crossing_done else "available"]
+	turn_label.text = "%s's turn · You are %s" % [NAMES[state.active_player_id], NAMES[selected]] if adapter.ready else "No save loaded · Choose New game"
+	marker.text = "Garden %s · Bridge %s" % ["restored" if garden_done else "available", "repaired" if crossing_done else "available"]
+	recover_positions()
 
 func inspect(project: String) -> void:
 	if not adapter.ready:
@@ -204,6 +246,7 @@ func guestbook() -> void:
 
 func reset_prompt() -> void:
 	var reset = ConfirmationDialog.new()
+	reset.theme = theme
 	reset.title = "Start a new village?"
 	reset.dialog_text = "This deliberately replaces this local save.\nBoth projects and the guestbook start fresh.\nMica holds the first turn."
 	reset.min_size = Vector2i(320, 170)
@@ -213,12 +256,46 @@ func reset_prompt() -> void:
 		var result = adapter.new_save()
 		pending = {}
 		selected = "p1"
+		if result.status == "loaded":
+			reset_view()
 		status.text = "Aunt Sylvie left us the old inn.\nThe garden and guestbook are ours too.\nWalk and look as long as you like." if result.status == "loaded" else "Save refused: " + result.reason
 		refresh()
 		reset.queue_free())
 	reset.canceled.connect(reset.queue_free)
 	add_child(reset)
 	reset.popup_centered()
+
+func reset_view() -> void:
+	positions = {"p1": Vector2(55, 165), "p2": Vector2(83, 174)}
+	target = positions[selected]
+	route.clear()
+
+func bridge_ready() -> bool:
+	return adapter.ready and adapter.snapshot.state.projects.crossing == "complete"
+
+func recover_positions() -> void:
+	# Positions are view-only and may reset on reload/reset. Never strand someone
+	# across a crossing that no longer exists, even if their feet are on far land.
+	var bridge = bridge_ready()
+	for player in positions:
+		if not Walking.allowed(positions[player], bridge) or (not bridge and not Walking.segment(positions[player], Vector2(55, 165), false)):
+			positions[player] = Vector2(55, 165) if player == "p1" else Vector2(83, 174)
+	if not Walking.allowed(target, bridge) or (not bridge and route.size() > 0):
+		target = positions[selected]
+		route.clear()
+
+func walk_to(point: Vector2) -> void:
+	var requested = Walking.route(positions[selected], point, bridge_ready())
+	if not requested.is_empty():
+		route = requested
+		target = route.pop_front()
+
+func walk_step(destination: Vector2) -> void:
+	if Walking.segment(positions[selected], destination, bridge_ready()):
+		positions[selected] = destination
+	else:
+		target = positions[selected]
+		route.clear()
 
 func world_to_screen(point: Vector2) -> Vector2:
 	return ART_RECT.position + point * (ART_RECT.size / WORLD_SIZE)
@@ -228,16 +305,20 @@ func screen_to_world(point: Vector2) -> Vector2:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and ART_RECT.has_point(event.position) and not choice.visible and not dialog.visible:
-		target = screen_to_world(event.position).clamp(WALK_MIN, WALK_MAX)
+		walk_to(screen_to_world(event.position).clamp(WALK_MIN, WALK_MAX))
 
 func _process(delta: float) -> void:
 	var direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if direction != Vector2.ZERO and not choice.visible and not dialog.visible:
+		route.clear()
 		target = (positions[selected] + direction * 55 * delta).clamp(WALK_MIN, WALK_MAX)
-	positions[selected] = positions[selected].move_toward(target, delta * 55)
+	walk_step(positions[selected].move_toward(target, delta * 55))
+	if positions[selected].is_equal_approx(target) and not route.is_empty():
+		target = route.pop_front()
 	for player in sprites:
 		sprites[player].position = world_to_screen(positions[player] - AVATAR_ORIGIN)
-		sprites[player].modulate = Color.WHITE if player == selected else Color(0.8, 0.8, 0.8)
+		sprites[player].modulate = Color.WHITE
+	selection_ring.position = world_to_screen(positions[selected] + Vector2(1, 20))
 	if demo_stage != "" and test_mode and not captured:
 		elapsed += delta
 		if elapsed > 2.0:
@@ -252,6 +333,7 @@ func demo() -> void:
 		return
 	if demo_stage != "reopened":
 		adapter.new_save()
+		reset_view()
 		status.text = "Aunt Sylvie left us the old inn.\nThe garden and guestbook are ours too.\nChoose a project whenever you like."
 	refresh()
 	if demo_stage in ["garden-before", "crossing-before"]:

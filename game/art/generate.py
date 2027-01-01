@@ -139,12 +139,17 @@ def backdrop(c):
                (103, 320), (88, 320), (62, 296)], 'path')
     c.oval(18, 272, 50, 20, 'grass_light')
     c.oval(82, 259, 43, 16, 'grass_light')
-    # A complete far bank: the landing path bends upward to an inland lookout.
-    c.polygon([(144, 183), (158, 183), (158, 164), (153, 156),
-               (160, 151), (166, 161), (166, 188), (159, 194),
-               (144, 194)], 'path')
-    c.oval(152, 149, 14, 11, 'path')
-    shrub(c, 164, 137, 12)
+    # The landing turns inland to a shaded bench: a destination, not a loop.
+    c.polygon([(146, 185), (157, 185), (163, 175), (166, 161),
+               (161, 156), (156, 161), (153, 175), (146, 181)], 'path')
+    c.oval(153, 150, 20, 15, 'path')
+    # Whole bench with visible legs, comfortably inside the far-bank clearing.
+    c.rect(157, 147, 14, 4, 'wood')
+    c.rect(157, 153, 14, 3, 'wood_light')
+    c.rect(158, 156, 2, 4, 'wood_dark')
+    c.rect(168, 156, 2, 4, 'wood_dark')
+    shrub(c, 164, 134, 12)
+
 
 
 def inn(c):
@@ -278,23 +283,19 @@ def crossing(c, repaired):
                (146, 194)], 'path')
     if not repaired:
         return
-    # One broad amber span changes an uninterrupted teal river into a connection.
-    c.polygon([(109, 190), (149, 190), (153, 201), (114, 201)], 'water_dark')
-    c.rect(109, 182, 42, 18, 'wood_dark')
-    c.rect(108, 179, 43, 17, 'wood_light')
-    for x in range(113, 151, 8):
-        c.rect(x, 181, 1, 14, 'wood')
-    c.rect(107, 176, 45, 3, 'wood_dark')
-    c.rect(107, 175, 45, 2, 'wood_light')
-    c.rect(107, 193, 45, 3, 'wood_dark')
-    for x in (108, 129, 149):
-        c.rect(x, 170, 3, 11, 'wood_dark')
-        c.rect(x, 188, 3, 12, 'wood_dark')
-        c.rect(x - 1, 168, 5, 3, 'wood_light')
-        c.rect(x - 1, 186, 5, 3, 'wood_light')
-    # Two broad cloth pennants are celebratory, not noisy bunting strings.
-    c.polygon([(111, 172), (120, 172), (120, 179), (115, 176), (111, 179)], 'berry')
-    c.polygon([(140, 172), (149, 172), (149, 179), (145, 176), (140, 179)], 'berry')
+    # Open, shallow deck: long horizontal boards visibly join the two paths.
+    # No boxed front face or tall end posts; river remains visible underneath.
+    c.polygon([(108, 198), (151, 198), (154, 201), (110, 201)], 'water_dark')
+    c.rect(106, 182, 48, 17, 'wood')
+    for y in (182, 186, 190, 194):
+        c.rect(106, y, 48, 3, 'wood_light')
+    # Low rails run along the upstream and downstream sides, with open ends.
+    for y in (178, 195):
+        for x in (108, 130, 151):
+            c.rect(x, y, 2, 7, 'wood_dark')
+        c.rect(107, y, 47, 2, 'wood_dark')
+        c.rect(107, y, 47, 1, 'wood_light')
+
 
 
 def avatar(c, x, y, rose=False):
