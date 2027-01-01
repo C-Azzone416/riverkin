@@ -4,13 +4,20 @@ const Model = preload("res://core/reducer.gd")
 const TestPaths = preload("res://core/test_paths.gd")
 const ENGINE_PIN = "4.8.stable.official.6b1d9928d"
 const NAMES = {"p1": "Mica", "p2": "Brindle"}
-const ART_RECT = Rect2(36, 86, 288, 512)
+# Uniform 3/2 scale of the 180x320 logical art (3/4 of the PNG).
+const ART_RECT = Rect2(45, 90, 270, 480)
+const WORLD_SIZE = Vector2(180, 320)
+const AVATAR_SIZE = Vector2(24, 30)
+const AVATAR_ORIGIN = Vector2(11, 5)
+const WALK_MIN = Vector2(12, 155)
+const WALK_MAX = Vector2(166, 295)
 var adapter
 var selected := "p1"
 var positions = {"p1": Vector2(55, 165), "p2": Vector2(83, 174)}
 var target = Vector2(55, 165)
 var scene_textures: Dictionary = {}
 var avatar_textures: Dictionary = {}
+var buttons: Array[Button] = []
 var world: TextureRect
 var sprites: Dictionary = {}
 var turn_label: Label
@@ -44,6 +51,7 @@ func button_at(text: String, rect: Rect2, callback: Callable) -> Button:
 	item.size = rect.size
 	item.add_theme_font_size_override("font_size", 14)
 	item.pressed.connect(callback)
+	buttons.append(item)
 	add_child(item)
 	return item
 
@@ -80,6 +88,8 @@ func _ready() -> void:
 	turn_label = label_at("", Rect2(18, 36, 324, 24), 16)
 	marker = label_at("", Rect2(18, 61, 324, 24), 13)
 	world = TextureRect.new()
+	world.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	world.stretch_mode = TextureRect.STRETCH_SCALE
 	world.position = ART_RECT.position
 	world.size = ART_RECT.size
 	world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -91,13 +101,18 @@ func _ready() -> void:
 	avatar_textures.p2 = texture_file("brindle", true)
 	for player in ["p1", "p2"]:
 		var sprite = TextureRect.new()
+		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sprite.stretch_mode = TextureRect.STRETCH_SCALE
 		sprite.texture = avatar_textures[player]
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.size = Vector2(38.4, 48)
+		sprite.size = AVATAR_SIZE * (ART_RECT.size / WORLD_SIZE)
 		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(sprite)
 		sprites[player] = sprite
-	status = label_at("", Rect2(18, 603, 324, 47), 14)
+	status = label_at("", Rect2(18, 578, 324, 66), 14)
+	status.max_lines_visible = 3
+	status.clip_text = true
+	status.add_theme_constant_override("line_spacing", 1)
 	button_at("Be Mica", Rect2(18, 653, 156, 36), func(): select_player("p1"))
 	button_at("Be Brindle", Rect2(186, 653, 156, 36), func(): select_player("p2"))
 	button_at("Inspect garden", Rect2(18, 695, 156, 38), func(): inspect("garden"))
@@ -137,7 +152,7 @@ func refresh() -> void:
 	var garden_done = state.projects.garden == "complete"
 	var crossing_done = state.projects.crossing == "complete"
 	world.texture = scene_textures["both-done" if garden_done and crossing_done else ("garden-restored" if garden_done else ("crossing-repaired" if crossing_done else "before"))]
-	turn_label.text = "%s's turn · You are %s · r%d" % [NAMES[state.active_player_id], NAMES[selected], state.revision] if adapter.ready else "No loaded save · explicit New game needed"
+	turn_label.text = "%s's turn · You are %s · r%d" % [NAMES[state.active_player_id], NAMES[selected], state.revision] if adapter.ready else "No save loaded · Choose New game"
 	marker.text = "Garden %s  ·  Crossing %s" % ["RESTORED ✓" if garden_done else "available", "WHOLE ✓" if crossing_done else "available"]
 
 func inspect(project: String) -> void:
@@ -198,24 +213,30 @@ func reset_prompt() -> void:
 		var result = adapter.new_save()
 		pending = {}
 		selected = "p1"
-		status.text = "Aunt Sylvie left us the inn, garden, and guestbook.\nWelcome. Walk and look as long as you like." if result.status == "loaded" else "Save refused: " + result.reason
+		status.text = "Aunt Sylvie left us the old inn.\nThe garden and guestbook are ours too.\nWalk and look as long as you like." if result.status == "loaded" else "Save refused: " + result.reason
 		refresh()
 		reset.queue_free())
 	reset.canceled.connect(reset.queue_free)
 	add_child(reset)
 	reset.popup_centered()
 
+func world_to_screen(point: Vector2) -> Vector2:
+	return ART_RECT.position + point * (ART_RECT.size / WORLD_SIZE)
+
+func screen_to_world(point: Vector2) -> Vector2:
+	return (point - ART_RECT.position) * (WORLD_SIZE / ART_RECT.size)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and ART_RECT.has_point(event.position) and not choice.visible and not dialog.visible:
-		target = ((event.position - ART_RECT.position) / 1.6).clamp(Vector2(12, 155), Vector2(166, 296))
+		target = screen_to_world(event.position).clamp(WALK_MIN, WALK_MAX)
 
 func _process(delta: float) -> void:
 	var direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if direction != Vector2.ZERO and not choice.visible and not dialog.visible:
-		target = (positions[selected] + direction * 55 * delta).clamp(Vector2(12, 155), Vector2(166, 296))
+		target = (positions[selected] + direction * 55 * delta).clamp(WALK_MIN, WALK_MAX)
 	positions[selected] = positions[selected].move_toward(target, delta * 55)
 	for player in sprites:
-		sprites[player].position = ART_RECT.position + (positions[player] - Vector2(11, 5)) * 1.6
+		sprites[player].position = world_to_screen(positions[player] - AVATAR_ORIGIN)
 		sprites[player].modulate = Color.WHITE if player == selected else Color(0.8, 0.8, 0.8)
 	if demo_stage != "" and test_mode and not captured:
 		elapsed += delta
@@ -231,7 +252,7 @@ func demo() -> void:
 		return
 	if demo_stage != "reopened":
 		adapter.new_save()
-		status.text = "Aunt Sylvie left us the inn, garden, and guestbook.\nWalk and look any time; choose when you like."
+		status.text = "Aunt Sylvie left us the old inn.\nThe garden and guestbook are ours too.\nChoose a project whenever you like."
 	refresh()
 	if demo_stage in ["garden-before", "crossing-before"]:
 		inspect("garden" if demo_stage == "garden-before" else "crossing")

@@ -140,6 +140,7 @@ def main():
         # No --editor / import invocation: main.gd and raw PNGs must load as-is.
         run_engine(common + ["--quit-after", "3", "--", "--test-save=" + str(scratch / "fresh.save.json")], env=env)
         run_engine(common + ["--script", "res://tests/run.gd", "--", "--save=" + str(scratch / "adapter.save.json")], env=env)
+        run_engine(common + ["--script", "res://tests/layout.gd", "--", "--save=" + str(scratch / "fresh.save.json"), "--test-save=" + str(scratch / "fresh.save.json")], env=env)
         for point, expected in (("crash_partial", "verify_old"), ("crash_before_replace", "verify_old"), ("crash_after_replace", "verify_new")):
             base = common + ["--script", "res://tests/interruption.gd", "--", "--save=" + str(scratch / "crash.save.json")]
             run_engine(base + ["--phase=seed"], env=env)
