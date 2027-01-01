@@ -2,7 +2,7 @@
 
 A small local pass-and-play village: Aunt Sylvie gives us her old inn, garden,
 and guestbook. Mica and Brindle are two fictional cosmetic avatars with identical
-capabilities. Walk and look any time. Restore the garden OR repair the crossing;
+capabilities. Walk and look any time. Restore the garden OR repair the bridge;
 a confirmed choice changes the village, adds one original note, and passes the
 turn. The other project stays available. There are no timers, costs, decay,
 failure, deadlines, or obligations.
